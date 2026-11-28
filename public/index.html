@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Burjo Mang Kusnadi</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/burjo-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/base.css?v=35" />
+  <link rel="stylesheet" href="/css/layout.css?v=35" />
+  <link rel="stylesheet" href="/css/components.css?v=35" />
+  <link rel="stylesheet" href="/css/animations.css?v=35" />
+</head>
+<body>
+
+  <!-- ==================== TOPBAR ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" onclick="handleBrandClick()" aria-label="Burjo Mang Kusnadi">
+        <div class="brand-mark">
+          <img src="/assets/burjo-logo.svg" alt="Logo Burjo Mang Kusnadi" width="42" height="42" />
+        </div>
+        <div>
+          <h1>Burjo Mang Kusnadi</h1>
+        </div>
+      </button>
+
+      <!-- Tombol Geser 2 Mode: QR di Tempat | Pre-Order (Admin diakses lewat logo) -->
+      <div class="mode-slider" id="mode-slider" data-mode="qr" role="tablist" aria-label="Pilih Mode Pemesanan">
+        <div class="mode-slider-thumb" aria-hidden="true"></div>
+        <button type="button" class="mode-slider-btn active" id="mode-btn-qr" role="tab" onclick="setAppMode('qr')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/>
+          </svg>
+          <span>QR di Tempat</span>
+        </button>
+        <button type="button" class="mode-slider-btn" id="mode-btn-preorder" role="tab" onclick="setAppMode('preorder')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span>Pre-Order</span>
+        </button>
+      </div>
+
+      <!-- Switcher Admin (muncul di tengah hanya saat Mode Admin sudah login) -->
+      <div class="mode-slider admin-mode-slider" id="admin-mode-slider" role="tablist" aria-label="Navigasi Admin" style="display:none;"></div>
+
+      <!-- Contextual Navigation (Buyer vs Admin) -->
+      <div class="header-right" id="header-right-slot"></div>
+    </div>
+  </header>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <main class="app-container">
+
+    <!-- ==================== VIEW 1: MENU PELANGGAN ==================== -->
+    <section id="view-customer" class="view-section active">
+      <div class="buyer-hero-band">
+        <div class="buyer-hero-inner">
+          <h2 id="menu-view-heading">Daftar Menu</h2>
+          <span class="buyer-hero-chip" id="menu-count-chip">44 menu</span>
+        </div>
+      </div>
+
+      <div class="customer-grid">
+        <div>
+          <div class="menu-search-overlap">
+            <div class="search-box">
+              <label for="menu-search" class="sr-only">Cari menu</label>
+              <input type="text" id="menu-search" placeholder="Cari mie, nasi goreng, atau minuman..." oninput="renderCustomerMenu()" />
+              <span class="search-box-badge" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <circle cx="11" cy="11" r="7.5"></circle><path d="m20.5 20.5-4.2-4.2" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="cat-section-label">Kategori</div>
+          <div class="cat-pills" id="category-strip"></div>
+
+          <div id="featured-menu-section">
+            <div class="catalog-section-head">
+              <h3>Menu Andalan</h3>
+            </div>
+            <div class="featured-strip" id="featured-menu-grid"></div>
+          </div>
+
+          <div class="catalog-section-head">
+            <h3 id="catalog-list-title">Semua Menu</h3>
+            <span id="catalog-list-count"></span>
+          </div>
+          <div class="menu-grid" id="full-menu-grid"></div>
+        </div>
+
+        <!-- Desktop Sticky Cart -->
+        <aside class="sticky-sidebar desktop-cart-col">
+          <div class="panel-card" id="desktop-cart-container"></div>
+
+          <div class="panel-card" id="mini-tracker-card" style="display:none;">
+            <div class="panel-head" style="margin-bottom:8px; padding-bottom:8px;">
+              <h3 style="font-size:18px;">Pesanan Saya</h3>
+              <button class="btn btn-outline btn-xs" onclick="setBuyerSubView('tracker')">Detail</button>
+            </div>
+            <div id="mini-tracker-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Mobile Bottom Cart Bar -->
+    <button type="button" class="mobile-cart-bar" id="mobile-cart-bar" onclick="openMobileCartModal()" aria-label="Buka Keranjang">
+      <div class="mob-cart-info">
+        <strong id="mob-cart-qty" class="mob-cart-qty">0 item</strong>
+        <span id="mob-cart-ctx" class="mob-cart-preview"></span>
+      </div>
+      <strong id="mob-cart-total" class="mob-cart-total">Rp0</strong>
+      <span class="mob-cart-icon" aria-hidden="true">
+        <img src="/assets/cart-icon.svg" alt="" width="22" height="22" />
+      </span>
+    </button>
+
+    <!-- ==================== VIEW 2: PESANAN SAYA ==================== -->
+    <section id="view-tracker" class="view-section">
+      <div class="panel-card" style="max-width:860px; margin:0 auto;">
+        <div class="filter-toolbar">
+          <h2 style="font-family:var(--font-serif); font-size:27px; color:var(--forest);">Pesanan Saya</h2>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="tracker-search-input" class="form-control" style="width:220px;" placeholder="Cari nama menu atau pesanan..." oninput="renderTrackerView()" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="setBuyerSubView('customer')">Menu</button>
+          </div>
+        </div>
+        <div class="tracker-tabs" role="tablist" aria-label="Filter status pesanan">
+          <button type="button" class="tracker-tab-btn active" id="tracker-tab-active" role="tab" aria-selected="true" onclick="switchTrackerTab('active')">
+            <span>Sedang Berjalan</span>
+            <span class="tracker-tab-badge" id="tracker-count-active">0</span>
+          </button>
+          <button type="button" class="tracker-tab-btn" id="tracker-tab-history" role="tab" aria-selected="false" onclick="switchTrackerTab('history')">
+            <span>Riwayat</span>
+            <span class="tracker-tab-badge" id="tracker-count-history">0</span>
+          </button>
+        </div>
+        <div id="tracker-full-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LOGIN ADMIN ==================== -->
+    <section id="view-admin-login" class="view-section">
+      <div class="admin-login-wrap">
+        <div class="panel-card login-hero-card">
+          <div class="login-hero-top">
+            <h3>Masuk Panel Admin</h3>
+            <p>Karyawan &amp; Pemilik</p>
+          </div>
+          <div class="login-hero-body">
+            <form onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label for="login-username">Username</label>
+                <input type="text" id="login-username" class="form-control" placeholder="wahyu / kasir1 / kasir2" required />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Kata Sandi</label>
+                <input type="password" id="login-password" class="form-control" placeholder="Kata sandi" required />
+              </div>
+              <button type="submit" class="btn btn-forest" style="width:100%; margin-top:8px;">Masuk</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel-card" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="panel-head">
+              <h3>Akses Cepat Demo</h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <button type="button" class="quick-account-btn" onclick="quickLogin('wahyu','pemilik123')">
+                <div>
+                  <strong style="font-size:13.5px; color:var(--forest); display:block;">Wahyu Nur Huda</strong>
+                  <small style="font-size:11.5px; color:var(--muted);">Pemilik</small>
+                </div>
+                <span class="context-badge po">wahyu</span>
+              </button>
+              <button type="button" class="quick-account-btn" onclick="quickLogin('kasir1','karyawan123')">
+                <div>
+                  <strong style="font-size:13.5px; color:var(--forest); display:block;">Budi Santoso</strong>
+                  <small style="font-size:11.5px; color:var(--muted);">Karyawan Sif 1</small>
+                </div>
+                <span class="context-badge qr">kasir1</span>
+              </button>
+              <button type="button" class="quick-account-btn" onclick="quickLogin('kasir2','karyawan123')">
+                <div>
+                  <strong style="font-size:13.5px; color:var(--forest); display:block;">Dimas Pratama</strong>
+                  <small style="font-size:11.5px; color:var(--muted);">Karyawan Sif 2</small>
+                </div>
+                <span class="context-badge qr">kasir2</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-danger-outline btn-xs" onclick="resetDemoDatabase()">Reset Data Demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PANEL KARYAWAN ==================== -->
+    <section id="view-staff" class="view-section">
+      <div class="workspace-shell">
+        <aside class="workspace-sidebar">
+          <div class="ws-brand">
+            <h3>Panel Karyawan</h3>
+            <span>Kasir &amp; Dapur</span>
+          </div>
+          <div class="ws-menu">
+            <button class="ws-menu-btn active" id="staff-nav-queue" onclick="switchStaffTab('queue')">
+              <span>Antrean</span>
+              <span class="ws-badge" id="staff-badge-queue">0</span>
+            </button>
+            <button class="ws-menu-btn" id="staff-nav-pos" onclick="switchStaffTab('pos')">
+              <span>Input Kasir</span>
+            </button>
+            <button class="ws-menu-btn" id="staff-nav-avail" onclick="switchStaffTab('avail')">
+              <span>Ketersediaan</span>
+              <span class="ws-badge" id="staff-badge-off">0</span>
+            </button>
+            <button class="ws-menu-btn" id="staff-nav-history" onclick="switchStaffTab('history')">
+              <span>Riwayat</span>
+            </button>
+          </div>
+          <div class="ws-footer">
+            <button class="ws-footer-btn" onclick="resetDemoDatabase()">Reset Data Demo</button>
+          </div>
+        </aside>
+
+        <div>
+          <!-- Tab 1: Antrean 3 Kolom -->
+          <div id="staff-tab-queue">
+            <div class="filter-toolbar">
+              <h2 style="font-family:var(--font-serif); font-size:28px; color:var(--forest);">Antrean Pesanan</h2>
+              <button class="btn btn-forest btn-sm" onclick="switchStaffTab('pos')">+ Pesanan Kasir</button>
+            </div>
+
+            <div class="kanban-grid">
+              <div class="kanban-col">
+                <div class="kanban-col-head">
+                  <h4 style="color:var(--info);">1. Diterima &amp; Cek Bahan</h4>
+                  <span class="status-badge status-DITERIMA" id="col-count-DITERIMA">0</span>
+                </div>
+                <div id="kanban-DITERIMA"></div>
+              </div>
+              <div class="kanban-col">
+                <div class="kanban-col-head">
+                  <h4 style="color:var(--warning);">2. Sedang Dimasak</h4>
+                  <span class="status-badge status-DIPROSES" id="col-count-DIPROSES">0</span>
+                </div>
+                <div id="kanban-DIPROSES"></div>
+              </div>
+              <div class="kanban-col">
+                <div class="kanban-col-head">
+                  <h4 style="color:var(--gold-dark);">3. Siap Disajikan</h4>
+                  <span class="status-badge status-SIAP" id="col-count-SIAP">0</span>
+                </div>
+                <div id="kanban-SIAP"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Input Kasir -->
+          <div id="staff-tab-pos" style="display:none;">
+            <div class="filter-toolbar">
+              <h2 style="font-family:var(--font-serif); font-size:28px; color:var(--forest);">Input Pesanan Kasir</h2>
+              <input type="text" id="pos-search" class="form-control" style="width:230px;" placeholder="Cari menu..." oninput="renderStaffPOS()" />
+            </div>
+            <div class="pos-grid">
+              <div class="pos-menu-grid" id="pos-menu-grid"></div>
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3>Pesanan Kasir</h3>
+                  <span class="channel-chip">Walk-in</span>
+                </div>
+                <div class="form-group">
+                  <label for="pos-cust-name">Keterangan / Meja (opsional)</label>
+                  <input type="text" id="pos-cust-name" class="form-control" placeholder="Bungkus / Meja M04" />
+                </div>
+                <div class="form-group">
+                  <label for="pos-note">Catatan Dapur</label>
+                  <input type="text" id="pos-note" class="form-control" placeholder="Opsional" />
+                </div>
+                <div class="cart-list" id="pos-cart-list"></div>
+                <div class="total-line">
+                  <span>Total</span>
+                  <span id="pos-total">Rp0</span>
+                </div>
+                <button class="btn btn-forest" style="width:100%;" onclick="submitCashierOrder()">Masuk Antrean</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Ketersediaan Menu -->
+          <div id="staff-tab-avail" style="display:none;">
+            <div class="panel-card">
+              <div class="filter-toolbar">
+                <h2 style="font-family:var(--font-serif); font-size:26px; color:var(--forest);">Ketersediaan Menu</h2>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="avail-search" class="form-control" style="width:200px;" placeholder="Cari menu..." oninput="renderAvailabilityTable()" />
+                  <select id="avail-filter" class="form-control" style="width:155px;" onchange="renderAvailabilityTable()">
+                    <option value="ALL">Semua</option>
+                    <option value="OFF">Tidak Tersedia</option>
+                    <option value="ON">Tersedia</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Menu</th>
+                      <th>Kategori</th>
+                      <th>Harga</th>
+                      <th>Status</th>
+                      <th>Cara Perubahan</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staff-avail-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Riwayat -->
+          <div id="staff-tab-history" style="display:none;">
+            <div class="panel-card">
+              <div class="filter-toolbar">
+                <h2 style="font-family:var(--font-serif); font-size:26px; color:var(--forest);">Riwayat Pesanan</h2>
+                <select id="history-status-filter" class="form-control" style="width:160px;" onchange="renderStaffHistory()">
+                  <option value="ALL">Semua</option>
+                  <option value="SELESAI">Selesai</option>
+                  <option value="DITOLAK">Ditolak</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Waktu</th>
+                      <th>Menu</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th>Log</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staff-history-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DASBOR PEMILIK ==================== -->
+    <section id="view-owner" class="view-section">
+      <div class="workspace-shell">
+        <aside class="workspace-sidebar">
+          <div class="ws-brand">
+            <h3>Dasbor Pemilik</h3>
+            <span>Wahyu Nur Huda</span>
+          </div>
+          <div class="ws-menu">
+            <button class="ws-menu-btn active" id="owner-nav-overview" onclick="switchOwnerTab('overview')">Ringkasan</button>
+            <button class="ws-menu-btn" id="owner-nav-reports" onclick="switchOwnerTab('reports')">Laporan Penjualan</button>
+            <button class="ws-menu-btn" id="owner-nav-menus" onclick="switchOwnerTab('menus')">Kelola Menu &amp; Harga</button>
+            <button class="ws-menu-btn" id="owner-nav-rejected" onclick="switchOwnerTab('rejected')">
+              <span>Pesanan Ditolak</span>
+              <span class="ws-badge" id="owner-badge-rejected">0</span>
+            </button>
+          </div>
+          <div class="ws-footer">
+            <button class="ws-footer-btn" onclick="resetDemoDatabase()">Reset Data Demo</button>
+          </div>
+        </aside>
+
+        <div>
+          <div class="filter-toolbar no-print">
+            <h2 style="font-family:var(--font-serif); font-size:28px; color:var(--forest);" id="owner-page-title">Ringkasan Penjualan</h2>
+            <div style="display:flex; gap:8px;">
+              <select id="owner-period-select" class="form-control" style="width:170px;" onchange="renderOwnerDashboard()">
+                <option value="TODAY">Hari Ini</option>
+                <option value="7DAYS">7 Hari Terakhir</option>
+                <option value="ALL">Semua Data</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak</button>
+            </div>
+          </div>
+
+          <!-- Owner Tab 1: Overview -->
+          <div id="owner-tab-overview">
+            <div class="kpi-grid" id="owner-kpi-grid"></div>
+
+            <div class="analytics-row">
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3>Jam Ramai Pesanan</h3>
+                  <span class="status-badge status-SIAP" id="peak-hour-pill">-</span>
+                </div>
+                <div class="bar-chart" id="peak-hours-chart"></div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3>Metode Bayar &amp; Kanal</h3>
+                </div>
+                <div id="payment-channel-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Menu Tidak Tersedia</h3>
+                <button class="btn btn-outline btn-xs" onclick="switchOwnerTab('menus')">Kelola Menu</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Menu</th>
+                      <th>Status</th>
+                      <th>Cara Perubahan</th>
+                      <th>Tindak Lanjut</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owner-unavailable-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Tab 2: Reports (Tabel 10, 11, 12, 13) -->
+          <div id="owner-tab-reports" style="display:none;">
+            <div class="panel-card" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Rekap Penjualan</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th style="width:45%;">Indikator</th><th>Nilai</th></tr></thead>
+                  <tbody id="report-table-summary"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-card" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Penjualan per Menu</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Menu</th><th>Kategori</th><th>Jumlah Terjual</th><th>Harga</th><th>Subtotal</th></tr>
+                  </thead>
+                  <tbody id="report-table-menu"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head"><h3>Rekap Pesanan Ditolak</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th style="width:45%;">Indikator</th><th>Nilai</th></tr></thead>
+                  <tbody id="report-table-rejected"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Tab 3: Menu CRUD -->
+          <div id="owner-tab-menus" style="display:none;">
+            <div class="panel-card">
+              <div class="filter-toolbar">
+                <input type="text" id="owner-menu-search" class="form-control" style="width:220px;" placeholder="Cari menu..." oninput="renderOwnerMenuManager()" />
+                <button class="btn btn-forest btn-sm" onclick="openMenuFormModal()">+ Tambah Menu</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Menu</th><th>Kategori</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="owner-menu-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Tab 4: Rejected Audit -->
+          <div id="owner-tab-rejected" style="display:none;">
+            <div class="panel-card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Kode</th><th>Waktu &amp; Kanal</th><th>Menu</th><th>Alasan Penolakan</th><th>Nonaktif Otomatis</th><th>Petugas</th></tr>
+                  </thead>
+                  <tbody id="owner-rejected-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- QR Table Simulation Picker Modal (QR-1 s/d QR-11) -->
+  <div class="modal-backdrop" id="modal-qr-picker" role="dialog" aria-modal="true" aria-label="Pilih QR Meja">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-head">
+        <h3>Pilih Meja</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-qr-picker')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="qr-sim-grid" id="qr-sim-grid"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Cart Modal -->
+  <div class="modal-backdrop" id="modal-mobile-cart" role="dialog" aria-modal="true" aria-label="Keranjang Pesanan">
+    <div class="modal-box" style="padding:18px;">
+      <div class="modal-head">
+        <h3>Keranjang</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-mobile-cart')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="mobile-cart-container"></div>
+    </div>
+  </div>
+
+  <!-- Reject Order Modal -->
+  <div class="modal-backdrop" id="modal-reject" role="dialog" aria-modal="true" aria-label="Tolak Pesanan">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Tolak Pesanan <span id="reject-order-code"></span></h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-reject')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="reject-order-id" />
+      <div class="form-group">
+        <div style="display:flex; gap:12px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="radio" name="reject-type" value="HABIS" checked onchange="toggleRejectTypeUI()" /> Menu habis
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="radio" name="reject-type" value="LAINNYA" onchange="toggleRejectTypeUI()" /> Alasan lain
+          </label>
+        </div>
+      </div>
+
+      <div id="reject-menu-picker-box" class="form-group" style="background:var(--canvas); border:1px solid var(--border); padding:11px 12px; border-radius:10px;">
+        <label style="color:var(--ink);">Menu yang habis (otomatis nonaktif):</label>
+        <div id="reject-items-radios" style="display:flex; flex-direction:column; gap:5px; margin-top:6px;"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="reject-reason-text">Alasan untuk pelanggan</label>
+        <input type="text" id="reject-reason-text" class="form-control" required />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-reject')">Batal</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="confirmRejectOrder()">Tolak Pesanan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal (Cash / QRIS / Transfer) -->
+  <div class="modal-backdrop" id="modal-pay" role="dialog" aria-modal="true" aria-label="Catat Pembayaran">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="pay-modal-title">Catat Pembayaran</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-pay')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="pay-order-id" />
+      <div id="pay-order-summary" style="background:var(--cream); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;"></div>
+
+      <div class="form-group" id="pay-method-group">
+        <label>Metode Pembayaran</label>
+        <div class="mode-switch">
+          <button type="button" id="pay-method-cash" class="active" onclick="selectPayMethod('CASH')">
+            <svg class="pay-cash-svg" viewBox="0 0 28 22" fill="none" aria-hidden="true"><path d="M6.5 4.2V3.8C6.5 2.53 7.53 1.5 8.8 1.5H24.2C25.47 1.5 26.5 2.53 26.5 3.8V14.2C26.5 15.47 25.47 16.5 24.2 16.5H23.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.2 5.2H20.8C22.29 5.2 23.5 6.41 23.5 7.9V17.8C23.5 19.29 22.29 20.5 20.8 20.5H4.2C2.71 20.5 1.5 19.29 1.5 17.8V7.9C1.5 6.41 2.71 5.2 4.2 5.2ZM6.6 7.7C6.42 9.15 5.25 10.32 3.8 10.5V15.2C5.25 15.38 6.42 16.55 6.6 18H18.4C18.58 16.55 19.75 15.38 21.2 15.2V10.5C19.75 10.32 18.58 9.15 18.4 7.7H6.6Z" fill="currentColor"/><circle cx="12.5" cy="12.85" r="2.75" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Cash</span>
+          </button>
+          <button type="button" id="pay-method-qris" onclick="selectPayMethod('QRIS')" aria-label="QRIS">
+            <svg class="pay-qris-svg" viewBox="0 0 3000 1140" fill="currentColor" aria-hidden="true"><path d="M 709,948.5 V 757 h 96.875 96.875 V 948.5 1140 H 805.875 709 Z m 1908.25,162.0016 V 1087.25 h 146.3125 c 98.5063,0 147.0477,-0.086 148.5625,-0.2589 9.0134,-1.0289 17.6399,-4.5567 24.75,-10.1215 2.3146,-1.8115 6.7534,-6.2936 8.4568,-8.5394 3.9304,-5.1815 6.7729,-11.386 8.2253,-17.9531 l 0.5529,-2.5 0.072,-145.4375 L 2954.2534,757 H 2977.1267 3000 v 166.84851 c 0,115.39699 -0.081,167.64689 -0.2642,169.43749 -1.1018,10.7985 -6.1508,20.9274 -14.2122,28.5117 -6.15,5.7859 -13.6425,9.6121 -22.2736,11.3745 -2.0028,0.4089 -12.0089,0.4381 -174.0625,0.5074 l -171.9375,0.074 z M 168.625,949.08959 c -7.73868,-0.88214 -12.96542,-2.4852 -18.6166,-5.7098 -13.48131,-7.69251 -22.25661,-21.30817 -23.76904,-36.87979 -0.2018,-2.07777 -0.23648,-19.40889 -0.12505,-62.5 0.37505,-145.03571 0.90937,-339.90719 1.13651,-414.5 0.13587,-44.61875 0.25724,-104.3 0.26971,-132.625 0.0125,-28.325 0.11396,-56.1125 0.22553,-61.75 0.17972,-9.08144 0.26439,-10.53501 0.74276,-12.75 2.99622,-13.87352 12.01888,-25.25622 24.88618,-31.39562 4.54684,-2.16944 8.77132,-3.46194 14.375,-4.39808 2.45481,-0.4101 7.57254,-0.44363 78.9375,-0.51725 L 323,185.98532 V 475.36766 764.75 H 467.125 611.25 V 857 949.25 L 390.3125,949.2125 C 268.79687,949.1919 169.0375,949.1366 168.625,949.08955 Z M 983.25,712.75 V 476.25 H 1266.875 1550.5 V 419.625 363 H 1266.875 983.25 V 274.5 186 H 1370 1756.75 v 232.74981 232.74981 l -162.1329,0.0627 -162.1329,0.0627 161.1567,147.875 c 88.6361,81.33125 161.6241,148.29208 162.1954,148.80184 l 1.0387,0.92684 -137.875,0.003 -137.875,0.003 L 1322,800.34934 1162.875,651.46382 1162.812,800.35691 1162.749,949.25 H 1072.9998 983.25 Z m 854,-145.875 V 184.5 h 94.5 94.5 V 566.875 949.25 h -94.5 -94.5 z m 271,283.75 V 755.25 h 254.5 254.5 V 708 660.75 h -254.5 -254.5 V 423.375 186 h 382 382 v 94.625 94.625 H 2617.875 2363.5 v 48.125 48.125 h 254.375 254.375 V 708.75 946 h -382 -382 z M 417.5,566.875 V 470 h 96.125 96.125 v 96.875 96.875 H 513.625 417.5 Z M 553,566.125 V 527.25 H 513.625 474.25 v 38.70833 c 0,21.28959 0.075,38.78334 0.16667,38.875 0.0917,0.0917 17.81041,0.16667 39.375,0.16667 H 553 Z M 709,519.5 V 376.75 H 563.24968 417.49935 l 0.0628,-95.3125 0.0628,-95.3125 h 220.75 220.75 l 3.25,0.5864 c 20.14918,3.63553 35.13726,17.64148 39.57315,36.98003 l 0.6729,2.93357 0.0657,217.8125 0.0658,217.8125 H 805.87628 709 Z M 0.41374689,376.29281 C 0.0296267,375.86837 0,363.96579 0,210.0693 0,95.957496 0.0819119,43.496221 0.26286634,41.713989 1.6991579,27.567854 9.1332273,15.239703 20.806816,7.6453115 26.871522,3.6998449 34.778277,1.000698 42.463989,0.25215292 44.175853,0.08542701 102.11707,0 213.48774,0 376.34711,0 381.9362,0.0151334 382.33625,0.45718517 382.71476,0.87543362 382.75,2.8203103 382.75,23.293438 c 0,21.36298 -0.0208,22.397854 -0.45719,22.792815 C 381.86849,46.470258 371.30094,46.5 235.28296,46.5 133.80536,46.5 87.983624,46.581453 86.302647,46.764828 78.001528,47.670382 70.110715,50.728995 63.875,55.458164 61.649978,57.145621 58.155532,60.605357 56.383752,62.875 51.349072,69.324405 48.458824,76.632915 47.514441,85.302647 47.331633,86.980876 47.25,132.21934 47.25,231.84729 c 0,130.68212 -0.03662,144.15362 -0.392857,144.50985 -0.351404,0.35141 -2.80059,0.39286 -23.211253,0.39286 -21.7885933,0 -22.83706877,-0.0206 -23.23214311,-0.45719 z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="pay-cash-helper" class="form-group">
+        <label for="pay-cash-received">Uang Cash Diterima (opsional)</label>
+        <input type="number" id="pay-cash-received" class="form-control" placeholder="Hitung kembalian..." oninput="updateCashChange()" />
+        <div id="pay-change-display" style="font-size:12.5px; font-weight:700; margin-top:5px;"></div>
+      </div>
+
+      <div id="pay-noncash-helper" class="form-group" style="display:none;">
+        <label for="pay-noncash-note" id="pay-noncash-label">Catatan Bukti QRIS (opsional)</label>
+        <input type="text" id="pay-noncash-note" class="form-control" placeholder="Misal: Mutasi masuk" />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-pay')">Batal</button>
+        <button type="button" class="btn btn-forest btn-sm" onclick="confirmPayment()">Simpan &amp; Selesaikan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Add/Edit Menu Modal -->
+  <div class="modal-backdrop" id="modal-menu-form" role="dialog" aria-modal="true" aria-label="Form Menu">
+    <div class="modal-box menu-form-modal-box">
+      <div class="modal-head">
+        <h3 id="menu-form-title">Tambah Menu</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-menu-form')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveMenuForm(event)">
+        <input type="hidden" id="mf-id" />
+
+        <!-- Foto Menu & Panel Crop 4:3 -->
+        <div class="form-group menu-img-field">
+          <div class="menu-img-head">
+            <label for="mf-file-input">Foto Menu</label>
+            <span class="menu-img-ratio">Rasio 4:3</span>
+          </div>
+          <input type="file" id="mf-file-input" accept="image/jpeg,image/png,image/webp" hidden onchange="handleMenuFileSelected(event)" />
+
+          <!-- Mode Preview -->
+          <div id="mf-img-preview-wrap" class="menu-img-preview-wrap">
+            <div class="menu-img-preview-frame">
+              <img id="mf-img-preview" src="/assets/dishes/nasi_lauk.jpg" alt="Pratinjau foto menu" />
+            </div>
+            <div class="menu-img-actions">
+              <button type="button" class="btn btn-outline btn-xs menu-img-btn" onclick="openMenuImagePicker()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Upload Gambar</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-xs menu-img-btn" onclick="openMenuCropPanel()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                <span>Atur Posisi Crop</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-xs menu-img-btn menu-img-reset-btn" id="mf-img-reset-btn" style="display:none;" onclick="resetMenuImageToDefault()">Reset</button>
+            </div>
+          </div>
+
+          <!-- Mode Panel Crop Interaktif 4:3 -->
+          <div id="mf-crop-panel" class="menu-crop-panel" style="display:none;">
+            <div class="menu-crop-stage" id="mf-crop-stage" aria-label="Area geser posisi crop gambar rasio 4 banding 3">
+              <img id="mf-crop-img" alt="Atur posisi crop gambar" draggable="false" />
+              <div class="menu-crop-grid" aria-hidden="true"></div>
+              <div class="menu-crop-hint" aria-hidden="true">Geser gambar untuk atur posisi</div>
+            </div>
+            <div class="menu-crop-zoom-row">
+              <button type="button" class="menu-crop-step-btn" onclick="stepMenuCropZoom(-0.15)" aria-label="Perkecil zoom">&minus;</button>
+              <input type="range" id="mf-crop-zoom" class="menu-crop-slider" min="1" max="3" step="0.05" value="1" oninput="setMenuCropZoom(this.value)" aria-label="Zoom gambar" />
+              <button type="button" class="menu-crop-step-btn" onclick="stepMenuCropZoom(0.15)" aria-label="Perbesar zoom">+</button>
+              <span class="menu-crop-zoom-val" id="mf-crop-zoom-val">1.0x</span>
+            </div>
+            <div class="menu-crop-actions">
+              <button type="button" class="btn btn-outline btn-xs" onclick="openMenuImagePicker()">Ganti Foto</button>
+              <div class="menu-crop-actions-right">
+                <button type="button" class="btn btn-outline btn-xs" onclick="cancelMenuCrop()">Batal</button>
+                <button type="button" class="btn btn-forest btn-xs" onclick="applyMenuCrop()">Terapkan Crop</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mf-name">Nama Menu</label>
+          <input type="text" id="mf-name" class="form-control" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label for="mf-cat">Kategori</label>
+            <select id="mf-cat" class="form-control" onchange="handleMenuCategoryChange()">
+              <option value="Mie & Kwetiaw">Mie &amp; Kwetiaw</option>
+              <option value="Aneka Nasi">Aneka Nasi</option>
+              <option value="Nasi Goreng">Nasi Goreng</option>
+              <option value="Minuman">Minuman</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mf-price">Harga (Rp)</label>
+            <input type="number" id="mf-price" class="form-control" min="500" step="500" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="mf-avail">Status</label>
+          <select id="mf-avail" class="form-control">
+            <option value="true">Tersedia</option>
+            <option value="false">Tidak Tersedia</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-menu-form')">Batal</button>
+          <button type="submit" class="btn btn-forest btn-sm" id="mf-submit-btn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div class="modal-backdrop" id="modal-order-detail" role="dialog" aria-modal="true" aria-label="Detail Pesanan">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Detail &amp; Riwayat Pesanan</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-order-detail')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="order-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Order Submitted Confirmation Modal (Cash) -->
+  <div class="modal-backdrop" id="modal-order-success" role="dialog" aria-modal="true" aria-label="Pesanan Masuk">
+    <div class="modal-box" style="text-align:center;">
+      <div style="width:48px; height:48px; border-radius:50%; background:var(--success); color:#FFFFFF; display:grid; place-items:center; margin:0 auto 10px; font-size:22px; font-weight:800;">&#10003;</div>
+      <h3 style="font-family:var(--font-serif); font-size:26px; color:var(--forest);" id="succ-title">Pesanan Masuk</h3>
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-top:8px;">Kode Pesanan</div>
+      <div style="margin:4px auto 10px; display:inline-block; padding:6px 18px; border-radius:10px; background:var(--canvas); border:1px solid var(--border-strong); color:var(--ink); font-size:20px; font-weight:800;" id="succ-code">PG-001</div>
+      <div style="margin:0 auto 10px;"><span class="status-badge status-DITERIMA">DITERIMA</span></div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;" id="succ-desc"></p>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-order-success')">Pesan Lagi</button>
+        <button type="button" class="btn btn-forest btn-sm" onclick="closeModal('modal-order-success'); setBuyerSubView('tracker');">Pantau Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Seat Picker Modal (Pre-Order Di Tempat) -->
+  <div class="modal-backdrop" id="modal-seat-3d" role="dialog" aria-modal="true" aria-labelledby="seat3d-title">
+    <div class="modal-box seat3d-modal-card">
+      <div class="seat3d-header">
+        <div>
+          <h3 id="seat3d-title">Pilih Tempat Duduk</h3>
+          <p class="seat3d-subtitle">Angka di meja menunjukkan kursi terisi.</p>
+        </div>
+        <button type="button" class="qris-close-btn seat3d-close" onclick="closeModal('modal-seat-3d')" aria-label="Tutup pilihan tempat duduk">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="seat3d-stage" id="seat3d-stage"></div>
+      <div class="sr-only" id="seat3d-sr-controls" role="group" aria-label="Pilihan meja untuk navigasi keyboard"></div>
+
+      <div class="seat3d-footer">
+        <div class="seat3d-footer-info" id="seat3d-footer-info"></div>
+        <div class="seat3d-actions">
+          <button type="button" class="btn btn-outline seat3d-btn-cancel" onclick="closeModal('modal-seat-3d')">Batal</button>
+          <button type="button" class="btn btn-forest seat3d-btn-confirm" id="seat3d-confirm-btn" disabled onclick="confirmSeatAndPayQRIS()">Pilih Meja Terlebih Dahulu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QRIS Payment Modal -->
+  <div class="modal-backdrop" id="modal-qris-pay">
+    <div class="modal-box qris-modal-card">
+      <div id="qris-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Invoice Modal -->
+  <div class="modal-backdrop" id="modal-invoice">
+    <div class="modal-box invoice-modal-card">
+      <div class="qris-top-bar no-print">
+        <h3>Invoice Pembayaran</h3>
+        <button type="button" class="qris-close-btn" onclick="closeModal('modal-invoice')" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="invoice-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

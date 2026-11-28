@@ -1,0 +1,23 @@
+{
+  "name": "burjo-mang-kusnadi",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Manajemen & Pemesanan Digital Burjo Mang Kusnadi (QR Meja, Pre-Order Denah Meja 3D, QRIS Midtrans Sandbox, Panel Karyawan & Dasbor Pemilik)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "pos",
+    "restaurant-ordering",
+    "qris",
+    "midtrans",
+    "threejs",
+    "sqlite",
+    "nodejs",
+    "sistem-informasi-manajemen"
+  ],
+  "license": "MIT"
+}

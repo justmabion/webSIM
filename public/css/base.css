@@ -1,0 +1,128 @@
+/* =====================================================================
+   BURJO MANG KUSNADI - BASE DESIGN TOKENS & RESET
+   Arah Desain: Cavosh-Inspired Modern Web Ordering (Slate Navy & Coral)
+   Semua pasangan warna terverifikasi WCAG AA via contrast-check.py:
+   - #182430 pada #FFFFFF (15.74:1) | pada #F4F6F9 (14.54:1)
+   - #546575 pada #FFFFFF (6.01:1)  | pada #F4F6F9 (5.55:1)
+   - #FFFFFF pada #23384A (12.10:1) | pada #1B2936 (14.82:1)
+   - #FFFFFF pada #C8431F (4.91:1)  | #182430 pada #EEF1F5 (13.68:1)
+   - #FFD9CC pada #23384A (9.24:1)
+   ===================================================================== */
+:root {
+  /* Core Surfaces (Warm Crisp Neutral) */
+  --canvas: #F8F6F2;
+  --canvas-deep: #EFEBE3;
+  --surface: #FFFFFF;
+  --input-bg: #F2EFE9;
+  --thumb-bg: #F4F0E8;
+
+  /* Core Brand: Golden Honey Header + Warm Espresso Ink + Coral Terracotta CTA */
+  --header-gold: #F4BA2F;
+  --header-gold-grad: linear-gradient(180deg, #F8C23A 0%, #EEB024 100%);
+  --slate: #2B1B0E;
+  --slate-dark: #2B1B0E;
+  --slate-mid: #432B17;
+  --slate-soft: #F6F0E4;
+
+  --coral: #C8431F;
+  --coral-hover: #B13817;
+  --coral-dark: #A63315;
+  --peach-on-dark: #4A2F15;
+
+  /* Text & Borders */
+  --ink: #23160C;
+  --muted: #615040;
+  --border: #E8E2D7;
+  --border-strong: #D4CBB9;
+
+  /* Semantic Status (Solid high-contrast, tanpa tint pastel) */
+  --success: #176B45;
+  --warning: #9A5B0C;
+  --danger: #B4232C;
+  --info: #2B1B0E;
+  --info-soft: #F6F0E4;
+
+  /* Legacy alias mappings so any remaining inline vars work cleanly */
+  --cream: var(--canvas);
+  --forest: var(--slate);
+  --forest-dark: var(--slate-dark);
+  --forest-soft: var(--slate-soft);
+  --gold: var(--coral);
+  --gold-dark: var(--coral-dark);
+  --gold-soft: var(--slate-soft);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius System (Cavosh crisp soft cards & pills) */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Elevation (only floating elements & elevated cards) */
+  --shadow-card: 0 2px 10px rgba(24, 36, 48, 0.045);
+  --shadow-float: 0 10px 28px rgba(24, 36, 48, 0.11);
+  --shadow-modal: 0 24px 60px rgba(15, 25, 36, 0.26);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button, [role="button"], select, a[href], input[type="radio"], input[type="checkbox"] {
+  cursor: pointer;
+}
+
+button:disabled, input:disabled, select:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}

@@ -1,0 +1,22 @@
+# Environment & secrets (JANGAN PERNAH DI-COMMIT)
+.env
+.env.*
+!.env.example
+
+# Runtime SQLite database (otomatis dibuat & di-seed saat server pertama kali dijalankan)
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/*.db
+
+# File gambar hasil upload runtime dari admin
+public/assets/dishes/uploads/*
+!public/assets/dishes/uploads/.gitkeep
+
+# File lokal lama / duplikat / sistem
+/SIM.html
+/qris-logo.png
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

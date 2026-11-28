@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" fill="none">
+  <g stroke="#B87206" stroke-opacity="0.18" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 1. Mangkuk Mie Kuah + Sumpit -->
+    <g transform="translate(20, 16) rotate(-10 26 24)">
+      <path d="M6 25h40c0 11-8.5 18-20 18S6 36 6 25Z" />
+      <path d="M16 43h20" />
+      <path d="M12 25c2-5 7-7 14-7s12 2 14 7" />
+      <path d="M15 22c3-2 6 2 9 0s6-2 9 0" />
+      <path d="M32 18L47 6" />
+      <path d="M36 20L50 11" />
+      <path d="M15 12c0-3 2-4 2-7" />
+      <path d="M23 11c0-3 2-4 2-7" />
+    </g>
+
+    <!-- 2. Telur Ceplok -->
+    <g transform="translate(114, 12) rotate(12 22 22)">
+      <path d="M22 5c9 0 14 5 17 11 3 6 0 15-6 19-6 4-15 5-22 1-7-4-8-13-5-20 3-7 8-11 16-11Z" />
+      <circle cx="21" cy="22" r="7.5" />
+      <path d="M18.5 19.5a3.5 3.5 0 0 1 4.5-1" />
+    </g>
+
+    <!-- 3. Gelas Es Teh + Sedotan -->
+    <g transform="translate(206, 12) rotate(9 20 26)">
+      <path d="M10 14h24l-3 32H13L10 14Z" />
+      <path d="M11 21h22" />
+      <path d="M24 14l4-10h7" />
+      <rect x="15" y="25" width="6" height="6" rx="1.2" transform="rotate(-12 18 28)" />
+      <rect x="22" y="31" width="6" height="6" rx="1.2" transform="rotate(14 25 34)" />
+    </g>
+
+    <!-- 4. Cabai Rawit -->
+    <g transform="translate(274, 24) rotate(18 16 18)">
+      <path d="M10 8c7 1 13 6 15 14 2 7 0 13-4 15-3 1-5-2-6-6-1-5-3-10-8-13-2-1-2-4-1-6 1-2 2-4 4-4Z" />
+      <path d="M10 8c-2-3-5-4-8-3" />
+    </g>
+
+    <!-- 5. Sendok & Garpu -->
+    <g transform="translate(36, 98) rotate(-16 24 26)">
+      <!-- Sendok -->
+      <ellipse cx="14" cy="14" rx="6.5" ry="9" />
+      <path d="M14 23v24" />
+      <!-- Garpu -->
+      <path d="M31 6v12c0 3 2.5 5 5 5s5-2 5-5V6" />
+      <path d="M36 6v17" />
+      <path d="M36 23v24" />
+    </g>
+
+    <!-- 6. Sepiring Nasi Goreng + Timun -->
+    <g transform="translate(128, 96) rotate(-7 30 24)">
+      <ellipse cx="30" cy="34" rx="26" ry="8" />
+      <path d="M12 32c2-11 9-17 18-17s16 6 18 17" />
+      <circle cx="24" cy="24" r="1.5" />
+      <circle cx="33" cy="22" r="1.5" />
+      <circle cx="38" cy="27" r="1.5" />
+      <circle cx="20" cy="29" r="1.5" />
+      <path d="M26 11c0-3 2-4 2-6" />
+      <path d="M34 11c0-3 2-4 2-6" />
+    </g>
+
+    <!-- 7. Potongan Jeruk Segar -->
+    <g transform="translate(242, 102) rotate(-14 22 22)">
+      <path d="M6 28a18 18 0 0 1 36 0Z" />
+      <path d="M10 28a14 14 0 0 1 28 0" />
+      <path d="M24 28V14" />
+      <path d="M24 28L15 18" />
+      <path d="M24 28L33 18" />
+    </g>
+
+    <!-- Aksen kecil pengisi ruang -->
+    <circle cx="94" cy="72" r="2.2" />
+    <circle cx="192" cy="78" r="2" />
+    <circle cx="298" cy="96" r="2.2" />
+    <path d="M16 74l5 0M18.5 71.5l0 5" />
+    <path d="M222 152l5 0M224.5 149.5l0 5" />
+  </g>
+</svg>
